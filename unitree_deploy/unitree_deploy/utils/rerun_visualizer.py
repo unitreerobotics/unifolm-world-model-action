@@ -5,6 +5,11 @@ import rerun as rr
 import rerun.blueprint as rrb
 import torch
 
+# The `lerobot` extra pins a LeRobot that needs rerun-sdk < 0.23,
+# which predates `rr.set_time` and `rr.Scalars`.
+RERUN_BEFORE_0_23 = not hasattr(rr, "set_time")
+Scalars = rr.Scalar if RERUN_BEFORE_0_23 else rr.Scalars
+
 
 class RerunLogger:
     """
@@ -122,7 +127,10 @@ class RerunLogger:
 
         if self._index_key in step_data:
             current_index = step_data[self._index_key].item()
-            rr.set_time_sequence("frame", current_index)
+            if RERUN_BEFORE_0_23:
+                rr.set_time_sequence("frame", current_index)
+            else:
+                rr.set_time("frame", sequence=current_index)
 
         episode_idx = step_data.get(self._episode_index_key, torch.tensor(-1)).item()
         if episode_idx != self.current_episode:
@@ -145,13 +153,13 @@ class RerunLogger:
             state_tensor = step_data[self._state_key]
             entity_path = f"{self.prefix}state"
             for i, val in enumerate(state_tensor):
-                rr.log(f"{entity_path}/joint_{i}", rr.Scalar(val.item()))
+                rr.log(f"{entity_path}/joint_{i}", Scalars(val.item()))
 
         if self._action_key in step_data:
             action_tensor = step_data[self._action_key]
             entity_path = f"{self.prefix}action"
             for i, val in enumerate(action_tensor):
-                rr.log(f"{entity_path}/joint_{i}", rr.Scalar(val.item()))
+                rr.log(f"{entity_path}/joint_{i}", Scalars(val.item()))
 
 
 def visualization_data(idx, observation, state, action, online_logger):
