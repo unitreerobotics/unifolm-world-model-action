@@ -26,7 +26,7 @@ dependencies = [
     "matplotlib",
     "dm_env",
     "torch>=2.2.1,<2.8.0",
-    "rerun-sdk>=0.21.0,<0.23.0",
+    "rerun-sdk>=0.21.0,<0.47.0",
 ]
 [tool.setuptools]
 packages = ["unitree_deploy"]
